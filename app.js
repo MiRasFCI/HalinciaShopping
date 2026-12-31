@@ -1,5 +1,5 @@
 import {
-  BACKUP_KEY, CATEGORIES, STORAGE_KEY,
+  BACKUP_KEY, SHOPS, STORAGE_KEY,
   addItem, boughtItems, clearBought, countLabel, emptyState, groupToBuy,
   parseState, recentItems, removeItem, restoreItem, toggleItem,
 } from './store.js';
@@ -81,7 +81,7 @@ function render() {
 
   $('to-buy').replaceChildren(...groups.map((group) => {
     const section = element('section', 'group');
-    section.dataset.category = group.id;
+    section.dataset.shop = group.id;
     const title = element('h2');
     const icon = element('span', '', group.icon);
     icon.setAttribute('aria-hidden', 'true');
@@ -162,12 +162,16 @@ function onListClick(event) {
   }
 }
 
-$('category').append(new Option('Dział automatyczny', ''), ...CATEGORIES.map((c) => new Option(`${c.icon} ${c.label}`, c.id)));
+$('shop').append(new Option('W jakim sklepie?', ''), ...SHOPS.map((s) => new Option(`${s.icon} ${s.label}`, s.id)));
 
 $('add-form').addEventListener('submit', (event) => {
   event.preventDefault();
-  const product = { name: $('name').value, qty: $('qty').value, category: $('category').value };
-  if (add(product)) event.target.reset();
+  const product = { name: $('name').value, qty: $('qty').value, shop: $('shop').value };
+  if (add(product)) {
+    event.target.reset();
+    // Zwykle dopisuje się kilka rzeczy do tego samego sklepu.
+    $('shop').value = product.shop;
+  }
   $('name').focus();
 });
 

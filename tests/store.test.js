@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  addItem, boughtItems, clearBought, countLabel, emptyState, groupToBuy, guessCategory,
+  addItem, boughtItems, clearBought, countLabel, emptyState, groupToBuy,
   parseState, recentItems, removeItem, restoreItem, toggleItem,
 } from '../store.js';
 
@@ -10,7 +10,7 @@ const build = (...names) => names.reduce((s, name) => addItem(s, { name }, name)
 test('dodaje produkt z ilością i przycina spacje', () => {
   const { state, result } = addItem(emptyState(), { name: '  Mleko   2% ', qty: ' 2 l ' }, 'a');
   assert.equal(result, 'added');
-  assert.deepEqual(state.items, [{ id: 'a', name: 'Mleko 2%', qty: '2 l', category: 'nabial', bought: false }]);
+  assert.deepEqual(state.items, [{ id: 'a', name: 'Mleko 2%', qty: '2 l', shop: 'dowolny', bought: false }]);
 });
 
 test('odrzuca pustą i za długą nazwę oraz za długą ilość', () => {
@@ -66,24 +66,35 @@ test('usunięcie można cofnąć na to samo miejsce, bez duplikatu', () => {
   assert.equal(restoreItem(again, start.items[1], 1), again);
 });
 
-test('dobiera dział po nazwie', () => {
-  const expected = {
-    'Pomidory': 'warzywa', 'jabłka': 'warzywa', 'ogórki': 'warzywa', 'Jogurt truskawkowy': 'nabial', 'jajka': 'nabial',
-    'Bułki': 'pieczywo', 'Chleb żytni': 'pieczywo', 'Pierś z kurczaka': 'mieso', 'Kiełbasa': 'mieso',
-    'Papier toaletowy': 'chemia', 'Płyn do naczyń': 'chemia', 'pasta do zębów': 'chemia', 'Proszek do pieczenia': 'inne',
-    'Serwetki': 'inne', 'Żelki': 'inne', 'Sok pomarańczowy': 'inne', 'Koncentrat pomidorowy': 'inne', 'Kawa': 'inne',
-  };
-  for (const [name, category] of Object.entries(expected)) assert.equal(guessCategory(name), category, name);
+test('grupuje według wybranych sklepów, w stałej kolejności', () => {
+  let state = build('Kawa');
+  state = addItem(state, { name: 'Mydło', shop: 'rossmann' }, 'm').state;
+  state = addItem(state, { name: 'Mleko', shop: 'biedronka' }, 'l').state;
+  assert.deepEqual(groupToBuy(state).map((g) => [g.id, g.items[0].name]), [['biedronka', 'Mleko'], ['rossmann', 'Mydło'], ['dowolny', 'Kawa']]);
 });
 
-test('wybrany dział ma pierwszeństwo i jest pamiętany', () => {
-  let state = toggleItem(addItem(emptyState(), { name: 'Kawa', category: 'chemia' }, 'k').state, 'k');
-  state = addItem(clearBought(state), { name: 'kawa' }, 'k2').state;
-  assert.equal(state.items[0].category, 'chemia');
+test('zmienia sklep produktu, który już jest na liście', () => {
+  const { state, result } = addItem(build('Mleko'), { name: 'mleko', shop: 'lidl' }, 'x');
+  assert.equal(result, 'updated');
+  assert.deepEqual(state.items.map((i) => i.shop), ['lidl']);
 });
 
-test('nieznany dział jest zastępowany dobranym', () => {
-  assert.equal(addItem(emptyState(), { name: 'Mleko', category: 'xyz' }, 'a').state.items[0].category, 'nabial');
+test('pamięta sklep ostatniego zakupu, a wybrany ma pierwszeństwo', () => {
+  const bought = clearBought(toggleItem(addItem(emptyState(), { name: 'Kawa', shop: 'lidl' }, 'k').state, 'k'));
+  assert.equal(addItem(bought, { name: 'kawa' }, 'x').state.items[0].shop, 'lidl');
+  assert.equal(addItem(bought, { name: 'kawa', shop: 'dowolny' }, 'x').state.items[0].shop, 'dowolny');
+});
+
+test('nieznany sklep jest zastępowany dowolnym', () => {
+  assert.equal(addItem(emptyState(), { name: 'Mleko', shop: 'xyz' }, 'a').state.items[0].shop, 'dowolny');
+});
+
+test('lista z poprzedniej wersji (z działami) nie ginie', () => {
+  const old = { items: [{ id: 'a', name: 'Mleko', qty: '2 l', category: 'nabial', bought: false }], history: [{ name: 'Chleb', category: 'pieczywo' }] };
+  assert.deepEqual(parseState(JSON.stringify(old)), {
+    items: [{ id: 'a', name: 'Mleko', qty: '2 l', bought: false, shop: 'dowolny' }],
+    history: [{ name: 'Chleb', shop: 'dowolny' }],
+  });
 });
 
 test('zapis i odczyt dają ten sam stan, uszkodzony zapis daje null', () => {

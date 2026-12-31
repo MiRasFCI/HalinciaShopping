@@ -7,68 +7,50 @@ export const MAX_QTY = 20;
 const MAX_HISTORY = 30;
 const MAX_RECENT = 10;
 
-export const CATEGORIES = [
-  { id: 'warzywa', icon: '🥕', label: 'Warzywa i owoce' },
-  { id: 'nabial', icon: '🥛', label: 'Nabiał' },
-  { id: 'pieczywo', icon: '🍞', label: 'Pieczywo' },
-  { id: 'mieso', icon: '🥩', label: 'Mięso i ryby' },
-  { id: 'chemia', icon: '🧼', label: 'Chemia' },
-  { id: 'inne', icon: '🛒', label: 'Inne' },
+// Listę sklepów zmienia się tutaj. Id jest zapisane w telefonie, więc istniejących nie zmieniamy.
+export const ANY_SHOP = 'dowolny';
+export const SHOPS = [
+  { id: 'biedronka', icon: '🐞', label: 'Biedronka' },
+  { id: 'lidl', icon: '🛒', label: 'Lidl' },
+  { id: 'kaufland', icon: '🏬', label: 'Kaufland' },
+  { id: 'dino', icon: '🦖', label: 'Dino' },
+  { id: 'rossmann', icon: '🧴', label: 'Rossmann' },
+  { id: 'targ', icon: '🥕', label: 'Targ' },
+  { id: ANY_SHOP, icon: '🛍️', label: 'Dowolny sklep' },
 ];
-const CATEGORY_IDS = new Set(CATEGORIES.map((c) => c.id));
-
-// Kolejność ma znaczenie: „jogurt truskawkowy” to nabiał, a „sok jabłkowy” to nie owoce.
-// Wzorce działają na tekście bez polskich znaków (patrz normalize).
-const RULES = [
-  ['chemia', /\b(papier toalet\w*|recznik\w* papier\w*|chustecz\w*|mydl\w*|szampon\w*|plyn\w*|prosz\w* do prania|past\w* do zebow|szczotecz\w*|dezodorant\w*|work\w* na smieci|gabk\w*|kapsulk\w*|tabletk\w* do zmywarki|odzywk\w*|zel|zele|krem\w* do|podpask\w*|mleczko|wybielacz\w*|odplamiacz\w*|domestos)\b/],
-  ['inne', /^(sok|soki|dzem\w*|nektar\w*|herbat\w*|koncentrat\w*|przecier\w*|kompot\w*|chips\w*|zup\w*|przypraw\w*|ocet|olej\w*)\b/],
-  ['nabial', /\b(mlek\w*|ser|sera|sery|serek|serki|twarog\w*|twaroz\w*|jogurt\w*|kefir\w*|smietan\w*|maslo|masla|maslank\w*|margaryn\w*|jajk\w*|jajek|jaja|mozzarell\w*|feta|fety)\b/],
-  ['mieso', /\b(mies\w*|kurcz\w*|wolowin\w*|wieprzowin\w*|schab\w*|szynk\w*|kielbas\w*|parowk\w*|indyk\w*|boczek|boczku|filet\w*|kabanos\w*|pasztet\w*|salami|poledwic\w*|karkowk\w*|zeberk\w*|wedlin\w*|ryb|ryba|ryby|losos\w*|sledz\w*)\b/],
-  ['pieczywo', /\b(chleb\w*|bulk\w*|bulek|buleczk\w*|bagietk\w*|rogal\w*|drozdzowk\w*|kajzerk\w*|tortill\w*|tost\w*|ciabatt\w*|pieczywo)\b/],
-  ['warzywa', /\b(pomidor\w*|ogor\w*|ziemniak\w*|marchew\w*|cebul\w*|czosn\w*|salat\w*|kapust\w*|papryk\w*|burak\w*|por|pory|seler\w*|pietruszk\w*|koper\w*|brokul\w*|kalafior\w*|rzodkiew\w*|cukini\w*|szpinak\w*|fasol\w*|pieczark\w*|wloszczyzn\w*|dyni\w*|baklazan\w*|jabl\w*|banan\w*|gruszk\w*|sliwk\w*|winogron\w*|truskaw\w*|malin\w*|borowk\w*|cytryn\w*|pomarancz\w*|mandaryn\w*|arbuz\w*|kiwi|awokado|brzoskwin\w*|nektaryn\w*|ananas\w*|czeresni\w*|wisni\w*|owoc\w*|warzyw\w*)\b/],
-];
+const SHOP_IDS = new Set(SHOPS.map((s) => s.id));
 
 export const emptyState = () => ({ items: [], history: [] });
 
 const clean = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
 
-/** Klucz do porównywania nazw: małe litery, bez polskich znaków. */
-function normalize(text) {
-  return clean(text).toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/\p{M}/gu, '');
-}
-
 // Porównanie nazw zachowuje polskie znaki, żeby „sól” i „sol” nie zlały się w jeden produkt.
 const sameName = (a, b) => clean(a).toLocaleLowerCase('pl') === clean(b).toLocaleLowerCase('pl');
 
-/** Dział produktu: najpierw ostatnio użyty dla tej nazwy, potem dobrany po słowach. */
-export function guessCategory(name, history = []) {
-  const known = history.find((h) => sameName(h.name, name));
-  if (known) return known.category;
-  const text = normalize(name);
-  return RULES.find(([, pattern]) => pattern.test(text))?.[0] ?? 'inne';
-}
+/** Sklep, w którym ostatnio kupiono ten produkt, albo dowolny. */
+const lastShop = (name, history) => history.find((h) => sameName(h.name, name))?.shop ?? ANY_SHOP;
 
 /**
- * Dodaje produkt. Ta sama nazwa nie tworzy duplikatu: kupiony wraca na listę, a niekupiony dostaje nową ilość lub dział.
+ * Dodaje produkt. Ta sama nazwa nie tworzy duplikatu: kupiony wraca na listę, a niekupiony dostaje nową ilość lub sklep.
  * @returns {{state: object, result: 'added'|'restored'|'updated'|'exists'|'invalid'}}
  */
-export function addItem(state, { name, qty = '', category = '' }, id) {
+export function addItem(state, { name, qty = '', shop = '' }, id) {
   const newName = clean(name);
   const newQty = clean(qty);
   if (!newName || newName.length > MAX_NAME || newQty.length > MAX_QTY) return { state, result: 'invalid' };
-  const chosen = CATEGORY_IDS.has(category) ? category : '';
+  const chosen = SHOP_IDS.has(shop) ? shop : '';
 
   const old = state.items.find((i) => sameName(i.name, newName));
   if (!old) {
-    const item = { id, name: newName, qty: newQty, category: chosen || guessCategory(newName, state.history), bought: false };
+    const item = { id, name: newName, qty: newQty, shop: chosen || lastShop(newName, state.history), bought: false };
     return { state: { ...state, items: [...state.items, item] }, result: 'added' };
   }
   if (old.bought) {
-    const item = { ...old, qty: newQty, category: chosen || old.category, bought: false };
+    const item = { ...old, qty: newQty, shop: chosen || old.shop, bought: false };
     return { state: { ...state, items: [...state.items.filter((i) => i !== old), item] }, result: 'restored' };
   }
-  const item = { ...old, qty: newQty || old.qty, category: chosen || old.category };
-  if (item.qty === old.qty && item.category === old.category) return { state, result: 'exists' };
+  const item = { ...old, qty: newQty || old.qty, shop: chosen || old.shop };
+  if (item.qty === old.qty && item.shop === old.shop) return { state, result: 'exists' };
   return { state: { ...state, items: state.items.map((i) => (i === old ? item : i)) }, result: 'updated' };
 }
 
@@ -80,7 +62,7 @@ export function toggleItem(state, id) {
   const items = [...state.items.filter((i) => i !== old), item];
   if (!item.bought) return { ...state, items };
   const history = [
-    { name: item.name, category: item.category },
+    { name: item.name, shop: item.shop },
     ...state.history.filter((h) => !sameName(h.name, item.name)),
   ].slice(0, MAX_HISTORY);
   return { items, history };
@@ -96,10 +78,10 @@ export function restoreItem(state, item, index) {
 
 export const clearBought = (state) => ({ ...state, items: state.items.filter((i) => !i.bought) });
 
-/** Niekupione produkty pogrupowane w kolejności działów, bez pustych działów. */
+/** Niekupione produkty pogrupowane według sklepów, bez pustych sklepów. */
 export function groupToBuy(state) {
-  return CATEGORIES
-    .map((c) => ({ ...c, items: state.items.filter((i) => !i.bought && i.category === c.id) }))
+  return SHOPS
+    .map((s) => ({ ...s, items: state.items.filter((i) => !i.bought && i.shop === s.id) }))
     .filter((g) => g.items.length > 0);
 }
 
@@ -122,8 +104,15 @@ export function countLabel(n, [one, few, many]) {
 }
 
 const isText = (value, max) => typeof value === 'string' && value.length <= max;
-const isEntry = (e) => Boolean(e) && isText(e.name, MAX_NAME) && clean(e.name) !== '' && CATEGORY_IDS.has(e.category);
+const isEntry = (e) => Boolean(e) && isText(e.name, MAX_NAME) && clean(e.name) !== '' && SHOP_IDS.has(e.shop);
 const isItem = (i) => isEntry(i) && typeof i.id === 'string' && isText(i.qty, MAX_QTY) && typeof i.bought === 'boolean';
+
+// Pierwsza wersja zapisywała dział zamiast sklepu; brak lub nieznany sklep nie może skasować listy mamy.
+function withShop(entry) {
+  if (!entry || typeof entry !== 'object') return entry;
+  const { category, ...rest } = entry;
+  return { ...rest, shop: SHOP_IDS.has(rest.shop) ? rest.shop : ANY_SHOP };
+}
 
 /** Odczytuje zapisany stan. Zwraca null, gdy zapis jest uszkodzony. */
 export function parseState(raw) {
@@ -131,8 +120,9 @@ export function parseState(raw) {
   try {
     const data = JSON.parse(raw);
     if (!Array.isArray(data?.items) || !Array.isArray(data?.history)) return null;
-    if (!data.items.every(isItem) || !data.history.every(isEntry)) return null;
-    return { items: data.items, history: data.history };
+    const items = data.items.map(withShop);
+    const history = data.history.map(withShop);
+    return items.every(isItem) && history.every(isEntry) ? { items, history } : null;
   } catch {
     return null;
   }
