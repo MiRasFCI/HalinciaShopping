@@ -1,0 +1,34 @@
+# HalinciaShopping
+
+Prosta lista zakupów po polsku, zaprojektowana dla iPhone'a. Działa offline, bez konta i bez serwera.
+
+Aplikacja: https://mirasfci.github.io/HalinciaShopping/
+Instalacja na telefonie: [INSTRUKCJA.md](INSTRUKCJA.md)
+
+## Działanie
+
+- Dodawanie nazwy i ilości przyciskiem lub klawiszem Enter; dział dobiera się po nazwie albo ręcznie.
+- Odhaczone produkty trafiają na dół, do sekcji „Kupione”; „Wyczyść kupione” wymaga potwierdzenia.
+- Sekcja „Ostatnio kupowane” dodaje produkt jednym stuknięciem.
+- Usunięcie produktu można cofnąć przez 7 sekund.
+
+Lista jest zapisana tylko w pamięci telefonu (`localStorage`). Nie synchronizuje się między urządzeniami, a usunięcie ikony aplikacji kasuje listę. Safari i ikona na ekranie mają osobne listy.
+
+## Praca nad kodem
+
+Wymagany Node.js 22 lub nowszy. Aplikacja nie ma zależności ani etapu budowania.
+
+```
+npm test          # testy
+npm run stamp     # po każdej zmianie plików aplikacji: nowa wersja w sw.js
+```
+
+Podgląd: dowolny serwer plików statycznych, np. `python -m http.server 8123`.
+Bez `npm run stamp` telefony nie pobiorą zmian; pilnuje tego test. Nowa wersja pojawia się przy drugim otwarciu aplikacji.
+Ikony: `uv run tools/make_icons.py`.
+
+| Plik | Rola |
+|---|---|
+| `store.js` | logika listy, bez dostępu do strony |
+| `app.js` | widok i zapis |
+| `sw.js` | działanie offline |
