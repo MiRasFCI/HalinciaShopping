@@ -8,12 +8,12 @@ const MAX_HISTORY = 30;
 const MAX_RECENT = 10;
 
 export const CATEGORIES = [
-  { id: 'warzywa', label: 'Warzywa i owoce' },
-  { id: 'nabial', label: 'Nabiał' },
-  { id: 'pieczywo', label: 'Pieczywo' },
-  { id: 'mieso', label: 'Mięso i ryby' },
-  { id: 'chemia', label: 'Chemia' },
-  { id: 'inne', label: 'Inne' },
+  { id: 'warzywa', icon: '🥕', label: 'Warzywa i owoce' },
+  { id: 'nabial', icon: '🥛', label: 'Nabiał' },
+  { id: 'pieczywo', icon: '🍞', label: 'Pieczywo' },
+  { id: 'mieso', icon: '🥩', label: 'Mięso i ryby' },
+  { id: 'chemia', icon: '🧼', label: 'Chemia' },
+  { id: 'inne', icon: '🛒', label: 'Inne' },
 ];
 const CATEGORY_IDS = new Set(CATEGORIES.map((c) => c.id));
 

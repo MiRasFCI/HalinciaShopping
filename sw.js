@@ -1,6 +1,6 @@
 // VERSION to skrót treści plików z ASSETS. Po zmianie plików: npm run stamp (test pilnuje zgodności).
 const PREFIX = 'halincia-shopping-';
-const VERSION = 'c75374a013cb';
+const VERSION = 'cba366eb7539';
 const CACHE = PREFIX + VERSION;
 const ASSETS = [
   './',

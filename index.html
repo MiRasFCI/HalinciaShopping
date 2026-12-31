@@ -29,33 +29,29 @@
     <p id="storage-warning" class="warning" role="alert" hidden></p>
 
     <form id="add-form" class="card" autocomplete="off">
-      <label for="name">Co kupić?</label>
-      <input id="name" name="name" type="text" maxlength="60" placeholder="np. mleko" autocapitalize="sentences" enterkeyhint="done">
-      <div class="pair">
-        <div>
-          <label for="qty">Ile?</label>
-          <input id="qty" name="qty" type="text" maxlength="20" placeholder="np. 2 kg" enterkeyhint="done">
-        </div>
-        <div>
-          <label for="category">Dział</label>
-          <select id="category" name="category"></select>
-        </div>
-      </div>
-      <button type="submit" class="primary">Dodaj do listy</button>
+      <label for="name" class="sr-only">Co kupić?</label>
+      <input id="name" name="name" type="text" maxlength="60" placeholder="Co kupić?" autocapitalize="sentences" enterkeyhint="done">
+      <button type="submit" class="primary">Dodaj</button>
+      <label for="qty" class="sr-only">Ile?</label>
+      <input id="qty" name="qty" type="text" maxlength="20" placeholder="Ile?" enterkeyhint="done">
+      <label for="category" class="sr-only">Dział</label>
+      <select id="category" name="category"></select>
     </form>
 
-    <details id="recent" class="card" hidden>
-      <summary>Ostatnio kupowane</summary>
+    <section id="recent" aria-labelledby="recent-title" hidden>
+      <h2 id="recent-title">Ostatnio kupowane</h2>
       <div id="recent-list" class="chips"></div>
-    </details>
+    </section>
 
-    <p id="empty" class="empty" hidden>Lista jest pusta.<br>Wpisz u góry, co trzeba kupić.</p>
+    <p id="empty" class="empty" hidden>Lista jest pusta.<br>Wpisz u góry, co kupić.</p>
     <div id="to-buy"></div>
 
     <section id="bought" class="bought" aria-labelledby="bought-title" hidden>
-      <h2 id="bought-title">Kupione</h2>
-      <ul id="bought-list"></ul>
-      <button type="button" id="clear" class="danger">Wyczyść kupione</button>
+      <div class="bought-head">
+        <h2 id="bought-title">Kupione</h2>
+        <button type="button" id="clear">Wyczyść kupione</button>
+      </div>
+      <ul id="bought-list" class="list"></ul>
     </section>
   </main>
 

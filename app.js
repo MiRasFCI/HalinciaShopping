@@ -5,7 +5,6 @@ import {
 } from './store.js';
 
 const TOAST_MS = 7000;
-const RECENT_OPEN_KEY = 'halincia-shopping/ostatnie-otwarte';
 const $ = (id) => document.getElementById(id);
 
 let state = load();
@@ -62,8 +61,8 @@ function itemRow(item) {
   box.setAttribute('aria-hidden', 'true');
   const text = element('span', 'text');
   text.append(element('span', 'name', item.name));
-  if (item.qty) text.append(' ', element('span', 'qty', item.qty));
   toggle.append(box, text);
+  if (item.qty) toggle.append(' ', element('span', 'qty', item.qty));
 
   const remove = element('button', 'remove', '✕');
   remove.type = 'button';
@@ -83,9 +82,13 @@ function render() {
   $('to-buy').replaceChildren(...groups.map((group) => {
     const section = element('section', 'group');
     section.dataset.category = group.id;
-    const list = element('ul');
+    const title = element('h2');
+    const icon = element('span', '', group.icon);
+    icon.setAttribute('aria-hidden', 'true');
+    title.append(icon, group.label);
+    const list = element('ul', 'list');
     list.append(...group.items.map(itemRow));
-    section.append(element('h2', '', group.label), list);
+    section.append(title, list);
     return section;
   }));
 
@@ -159,7 +162,7 @@ function onListClick(event) {
   }
 }
 
-$('category').append(new Option('Dobierz za mnie', ''), ...CATEGORIES.map((c) => new Option(c.label, c.id)));
+$('category').append(new Option('Dział automatyczny', ''), ...CATEGORIES.map((c) => new Option(`${c.icon} ${c.label}`, c.id)));
 
 $('add-form').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -200,15 +203,6 @@ window.addEventListener('storage', (event) => {
   state = parseState(event.newValue) ?? state;
   render();
 });
-
-try {
-  $('recent').open = localStorage.getItem(RECENT_OPEN_KEY) !== 'nie';
-  $('recent').addEventListener('toggle', () => {
-    localStorage.setItem(RECENT_OPEN_KEY, $('recent').open ? 'tak' : 'nie');
-  });
-} catch (error) {
-  console.error('Ustawienie sekcji ostatnich', error);
-}
 
 render();
 
