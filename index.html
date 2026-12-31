@@ -45,6 +45,7 @@
 
     <p id="empty" class="empty" hidden>Lista jest pusta.<br>Wpisz u góry, co kupić.</p>
     <div id="to-buy"></div>
+    <button type="button" id="share" hidden>Wyślij listę</button>
 
     <section id="bought" class="bought" aria-labelledby="bought-title" hidden>
       <div class="bought-head">
@@ -65,6 +66,21 @@
     <p id="confirm-text"></p>
     <button type="button" id="confirm-no" class="secondary">Nie, zostaw</button>
     <button type="button" id="confirm-yes" class="danger">Tak, wyczyść</button>
+  </dialog>
+
+  <dialog id="edit" aria-labelledby="edit-title">
+    <form id="edit-form" autocomplete="off">
+      <h2 id="edit-title" tabindex="-1">Popraw produkt</h2>
+      <p id="edit-error" class="error" role="alert" hidden></p>
+      <label for="edit-name">Nazwa</label>
+      <input id="edit-name" type="text" maxlength="60" autocapitalize="sentences" enterkeyhint="done">
+      <label for="edit-qty">Ile?</label>
+      <input id="edit-qty" type="text" maxlength="20" enterkeyhint="done">
+      <label for="edit-shop">Sklep</label>
+      <select id="edit-shop"></select>
+      <button type="submit" class="primary">Zapisz</button>
+      <button type="button" id="edit-cancel" class="plain">Anuluj</button>
+    </form>
   </dialog>
 </body>
 </html>

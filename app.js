@@ -1,7 +1,7 @@
 import {
   BACKUP_KEY, SHOPS, STORAGE_KEY,
-  addItem, boughtItems, clearBought, countLabel, emptyState, groupToBuy,
-  parseState, recentItems, removeItem, restoreItem, toggleItem,
+  addItem, boughtItems, clearBought, countLabel, editItem, emptyState, groupToBuy,
+  parseState, recentItems, removeItem, restoreItem, shareText, toggleItem,
 } from './store.js';
 
 const TOAST_MS = 7000;
@@ -10,6 +10,7 @@ const $ = (id) => document.getElementById(id);
 let state = load();
 let undoAction = null;
 let toastTimer = 0;
+let editedId = null;
 
 function warn(text) {
   $('storage-warning').textContent = text;
@@ -62,14 +63,23 @@ function itemRow(item) {
   const text = element('span', 'text');
   text.append(element('span', 'name', item.name));
   toggle.append(box, text);
-  if (item.qty) toggle.append(' ', element('span', 'qty', item.qty));
+  if (item.bought && item.qty) toggle.append(' ', element('span', 'qty', item.qty));
 
   const remove = element('button', 'remove', '✕');
   remove.type = 'button';
   remove.dataset.remove = item.id;
   remove.setAttribute('aria-label', `Usuń: ${item.name}`);
 
-  row.append(toggle, remove);
+  row.append(toggle);
+  if (!item.bought) {
+    const edit = element('button', 'edit');
+    edit.type = 'button';
+    edit.dataset.edit = item.id;
+    edit.setAttribute('aria-label', `Popraw: ${item.name}${item.qty ? `, ${item.qty}` : ''}`);
+    edit.append(element('span', item.qty ? 'qty' : 'pencil', item.qty || '✎'));
+    row.append(edit);
+  }
+  row.append(remove);
   return row;
 }
 
@@ -91,6 +101,8 @@ function render() {
     section.append(title, list);
     return section;
   }));
+
+  $('share').hidden = left === 0;
 
   $('bought').hidden = bought.length === 0;
   $('bought-title').textContent = `Kupione (${bought.length})`;
@@ -144,10 +156,62 @@ function add(product) {
   return true;
 }
 
+function openEdit(id) {
+  const item = state.items.find((i) => i.id === id);
+  if (!item) return;
+  hideToast();
+  editedId = id;
+  $('edit-name').value = item.name;
+  $('edit-qty').value = item.qty;
+  $('edit-shop').value = item.shop;
+  $('edit-error').hidden = true;
+  $('edit').showModal();
+  // Fokus na nagłówku, żeby klawiatura nie zasłoniła okna, zanim mama wybierze pole.
+  $('edit-title').focus();
+}
+
+const EDIT_ERRORS = {
+  invalid: 'Wpisz nazwę produktu.',
+  duplicate: 'Taki produkt już jest na liście.',
+};
+
+function saveEdit(event) {
+  event.preventDefault();
+  const { state: next, result } = editItem(state, editedId, {
+    name: $('edit-name').value, qty: $('edit-qty').value, shop: $('edit-shop').value,
+  });
+  if (EDIT_ERRORS[result]) {
+    $('edit-error').textContent = EDIT_ERRORS[result];
+    $('edit-error').hidden = false;
+    return;
+  }
+  $('edit').close();
+  if (result === 'missing') return;
+  update(next);
+  document.querySelector(`[data-edit="${CSS.escape(editedId)}"]`)?.focus({ preventScroll: true });
+  showToast(`Zmieniono: ${$('edit-name').value.trim()}`);
+}
+
+async function shareList() {
+  const text = shareText(state);
+  try {
+    if (navigator.share) {
+      await navigator.share({ text });
+    } else {
+      await navigator.clipboard.writeText(text);
+      showToast('Skopiowano listę. Wklej ją w wiadomości.');
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') return; // zamknięcie okna wysyłania to nie błąd
+    console.error('Wysyłanie listy', error);
+    showToast('Nie udało się wysłać listy. Spróbuj jeszcze raz.');
+  }
+}
+
 function onListClick(event) {
   const button = event.target.closest('button');
   if (!button) return;
-  const { toggle, remove } = button.dataset;
+  const { toggle, remove, edit } = button.dataset;
   if (toggle) {
     hideToast();
     update(toggleItem(state, toggle));
@@ -159,10 +223,14 @@ function onListClick(event) {
     const item = state.items[index];
     update(removeItem(state, remove));
     showToast(`Usunięto: ${item.name}`, () => update(restoreItem(state, item, index)));
+  } else if (edit) {
+    openEdit(edit);
   }
 }
 
-$('shop').append(new Option('W jakim sklepie?', ''), ...SHOPS.map((s) => new Option(`${s.icon} ${s.label}`, s.id)));
+const shopOptions = () => SHOPS.map((s) => new Option(`${s.icon} ${s.label}`, s.id));
+$('shop').append(new Option('W jakim sklepie?', ''), ...shopOptions());
+$('edit-shop').append(...shopOptions());
 
 $('add-form').addEventListener('submit', (event) => {
   event.preventDefault();
@@ -182,6 +250,10 @@ $('recent-list').addEventListener('click', (event) => {
 
 $('to-buy').addEventListener('click', onListClick);
 $('bought-list').addEventListener('click', onListClick);
+
+$('edit-form').addEventListener('submit', saveEdit);
+$('edit-cancel').addEventListener('click', () => $('edit').close());
+$('share').addEventListener('click', shareList);
 
 $('undo').addEventListener('click', () => {
   const action = undoAction;

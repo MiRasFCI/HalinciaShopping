@@ -121,7 +121,7 @@ li:first-child { border-top: 0; }
   border: 0;
 }
 .toggle:active { background: #e3f1e6; }
-.toggle:focus-visible, .remove:focus-visible { outline-offset: -3px; }
+.toggle:focus-visible, .edit:focus-visible, .remove:focus-visible { outline-offset: -3px; }
 .box {
   flex: none;
   width: 28px;
@@ -139,8 +139,15 @@ li:first-child { border-top: 0; }
 .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .name { font-size: 19px; font-weight: 600; }
 .qty { flex: none; max-width: 40%; padding: 3px 10px; background: #edf1ee; border-radius: 12px; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.edit { flex: none; max-width: 40%; min-width: 48px; padding: 6px 4px; background: none; border: 0; text-align: center; }
+.edit .qty { display: inline-block; max-width: 100%; border: 1.5px solid #9aa69e; }
+.edit:active { background: #e3f1e6; }
+.pencil { color: var(--muted); font-size: 22px; }
 .remove { flex: none; width: 48px; background: none; border: 0; color: var(--muted); font-size: 18px; }
 .remove:active { background: #fbe3e3; color: var(--red); }
+
+#share { display: block; width: 100%; min-height: 48px; background: #fff; color: var(--green); border: 2px solid var(--green); border-radius: 12px; font-weight: 700; }
+#share:active { background: #e3f1e6; }
 
 .bought { margin-top: 18px; }
 .bought-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 4px 6px; }
@@ -179,5 +186,13 @@ dialog::backdrop { background: rgb(0 0 0 / 60%); }
 dialog p { margin: 0 0 16px; font-size: 21px; font-weight: 700; }
 dialog button { display: block; width: 100%; }
 dialog button + button { margin-top: 12px; }
+
+/* Wysoko na ekranie, żeby zmieściło się nad klawiaturą. */
+#edit { margin-top: calc(12px + env(safe-area-inset-top)); }
+#edit h2 { font-size: 21px; outline: none; }
+#edit label { display: block; margin: 10px 0 4px; font-size: 16px; font-weight: 700; }
+#edit .primary { margin-top: 16px; }
+#edit .error { margin: 10px 0 0; color: var(--red); font-size: 18px; }
+.plain { min-height: 48px; background: #fff; border: 1.5px solid var(--field); border-radius: 12px; font-weight: 700; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

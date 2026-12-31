@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  addItem, boughtItems, clearBought, countLabel, emptyState, groupToBuy,
-  parseState, recentItems, removeItem, restoreItem, toggleItem,
+  addItem, boughtItems, clearBought, countLabel, editItem, emptyState, groupToBuy,
+  parseState, recentItems, removeItem, restoreItem, shareText, toggleItem,
 } from '../store.js';
 
 const build = (...names) => names.reduce((s, name) => addItem(s, { name }, name).state, emptyState());
@@ -104,6 +104,32 @@ test('zapis i odczyt dają ten sam stan, uszkodzony zapis daje null', () => {
   for (const raw of ['', '{', 'null', '[]', '{"items":[]}', '{"items":[{"name":1}],"history":[]}', '{"items":[null],"history":[]}']) {
     assert.equal(parseState(raw), null, raw);
   }
+});
+
+test('poprawia nazwę, ilość i sklep bez zmiany kolejności', () => {
+  const { state, result } = editItem(build('A', 'Mlko', 'C'), 'Mlko', { name: ' Mleko ', qty: '', shop: 'lidl' });
+  assert.equal(result, 'updated');
+  assert.deepEqual(state.items[1], { id: 'Mlko', name: 'Mleko', qty: '', shop: 'lidl', bought: false });
+  assert.equal(state.items.length, 3);
+});
+
+test('poprawianie odrzuca pustą nazwę, duplikat i nieistniejący produkt', () => {
+  const start = build('A', 'B');
+  const cases = [['A', { name: ' ', qty: '' }, 'invalid'], ['A', { name: 'b', qty: '' }, 'duplicate'], ['x', { name: 'C', qty: '' }, 'missing']];
+  for (const [id, change, expected] of cases) assert.deepEqual(editItem(start, id, change), { state: start, result: expected });
+});
+
+test('poprawiona nazwa zastępuje taki sam produkt z kupionych', () => {
+  const start = toggleItem(build('Mleko', 'Mlko'), 'Mleko');
+  const { state, result } = editItem(start, 'Mlko', { name: 'Mleko', qty: '' });
+  assert.equal(result, 'updated');
+  assert.deepEqual(state.items.map((i) => [i.id, i.bought]), [['Mlko', false]]);
+});
+
+test('tekst do wysłania zawiera tylko rzeczy do kupienia, według sklepów', () => {
+  let state = toggleItem(build('Kawa', 'Chleb'), 'Chleb');
+  state = addItem(state, { name: 'Mleko', qty: '2 l', shop: 'lidl' }, 'm').state;
+  assert.equal(shareText(state), 'Lista zakupów\n\nLidl:\n- Mleko (2 l)\n\nDowolny sklep:\n- Kawa');
 });
 
 test('polska odmiana liczebników', () => {

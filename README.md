@@ -11,6 +11,8 @@ Instalacja na telefonie: [INSTRUKCJA.md](INSTRUKCJA.md)
 - Lista jest pogrupowana według sklepów (stała `SHOPS` w `store.js`).
 - Odhaczone produkty trafiają na dół, do sekcji „Kupione”; „Wyczyść kupione” wymaga potwierdzenia.
 - Sekcja „Ostatnio kupowane” dodaje produkt jednym stuknięciem.
+- Stuknięcie w ilość (albo ✎) pozwala poprawić nazwę, ilość i sklep.
+- „Wyślij listę” otwiera systemowe okno wysyłania (WhatsApp, SMS); bez niego kopiuje tekst listy.
 - Usunięcie produktu można cofnąć przez 7 sekund.
 
 Lista jest zapisana tylko w pamięci telefonu (`localStorage`). Nie synchronizuje się między urządzeniami, a usunięcie ikony aplikacji kasuje listę. Safari i ikona na ekranie mają osobne listy.

@@ -54,6 +54,22 @@ export function addItem(state, { name, qty = '', shop = '' }, id) {
   return { state: { ...state, items: state.items.map((i) => (i === old ? item : i)) }, result: 'updated' };
 }
 
+/**
+ * Poprawia niekupiony produkt. Pusta ilość ją usuwa.
+ * @returns {{state: object, result: 'updated'|'duplicate'|'invalid'|'missing'}}
+ */
+export function editItem(state, id, { name, qty, shop }) {
+  const old = state.items.find((i) => i.id === id);
+  if (!old) return { state, result: 'missing' };
+  const item = { ...old, name: clean(name), qty: clean(qty), shop: SHOP_IDS.has(shop) ? shop : old.shop };
+  if (!item.name || item.name.length > MAX_NAME || item.qty.length > MAX_QTY) return { state, result: 'invalid' };
+  const twin = state.items.find((i) => i !== old && sameName(i.name, item.name));
+  if (twin && !twin.bought) return { state, result: 'duplicate' };
+  // Kupiony wcześniej produkt o tej nazwie ustępuje miejsca poprawionemu.
+  const items = state.items.filter((i) => i !== twin).map((i) => (i === old ? item : i));
+  return { state: { ...state, items }, result: 'updated' };
+}
+
 /** Odhacza lub przywraca produkt. Odhaczony trafia też do ostatnio kupowanych. */
 export function toggleItem(state, id) {
   const old = state.items.find((i) => i.id === id);
@@ -83,6 +99,15 @@ export function groupToBuy(state) {
   return SHOPS
     .map((s) => ({ ...s, items: state.items.filter((i) => !i.bought && i.shop === s.id) }))
     .filter((g) => g.items.length > 0);
+}
+
+/** Tekst listy do wysłania: tylko rzeczy do kupienia, podzielone na sklepy. */
+export function shareText(state) {
+  const groups = groupToBuy(state).map((g) => {
+    const lines = g.items.map((i) => (i.qty ? `- ${i.name} (${i.qty})` : `- ${i.name}`));
+    return [`${g.label}:`, ...lines].join('\n');
+  });
+  return ['Lista zakupów', ...groups].join('\n\n');
 }
 
 /** Kupione produkty, ostatnio odhaczone na górze. */
