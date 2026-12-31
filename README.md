@@ -27,7 +27,7 @@ npm run stamp     # po każdej zmianie plików aplikacji: nowa wersja w sw.js
 ```
 
 Podgląd: dowolny serwer plików statycznych, np. `python -m http.server 8123`.
-Bez `npm run stamp` telefony nie pobiorą zmian; pilnuje tego test. Nowa wersja pojawia się przy drugim otwarciu aplikacji.
+Bez `npm run stamp` telefony nie pobiorą zmian; pilnuje tego test. Aplikacja szuka nowej wersji przy każdym powrocie do niej i sama się odświeża, gdy nikt nic nie wpisuje.
 Ikony: `uv run tools/make_icons.py`.
 
 | Plik | Rola |

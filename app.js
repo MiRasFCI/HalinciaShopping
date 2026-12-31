@@ -283,4 +283,32 @@ window.addEventListener('storage', (event) => {
 render();
 
 navigator.storage?.persist?.().catch((error) => console.warn('Trwały zapis', error));
-navigator.serviceWorker?.register('sw.js').catch((error) => console.error('Tryb offline', error));
+
+// iPhone zwykle wznawia aplikację bez ponownego ładowania, więc nowej wersji szukamy przy każdym powrocie do niej.
+async function setUpUpdates() {
+  const sw = navigator.serviceWorker;
+  if (!sw) return;
+  let controlled = Boolean(sw.controller);
+  let updateReady = false;
+
+  function reloadWhenIdle() {
+    const busy = $('name').value || $('qty').value || undoAction
+      || document.querySelector('dialog[open]') || !$('storage-warning').hidden;
+    if (updateReady && !busy) location.reload();
+  }
+
+  sw.addEventListener('controllerchange', () => {
+    // Pierwsza instalacja to nie aktualizacja.
+    updateReady = controlled;
+    controlled = true;
+    reloadWhenIdle();
+  });
+  const registration = await sw.register('sw.js');
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    reloadWhenIdle();
+    registration.update().catch((error) => console.warn('Szukanie nowej wersji', error));
+  });
+}
+
+setUpUpdates().catch((error) => console.error('Tryb offline', error));
