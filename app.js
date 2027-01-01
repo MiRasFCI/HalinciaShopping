@@ -118,7 +118,7 @@ function render() {
   }));
 
   $('empty').hidden = state.items.length > 0;
-  if (left > 0) $('summary').textContent = `Do kupienia: ${countLabel(left, ['produkt', 'produkty', 'produktów'])}`;
+  if (left > 0) $('summary').textContent = `Do kupienia: ${left}`;
   else $('summary').textContent = bought.length > 0 ? 'Wszystko kupione!' : 'Nic do kupienia';
 }
 
@@ -239,7 +239,7 @@ $('flyers').append(...SHOPS.filter((s) => s.flyer).map((shop) => {
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   link.dataset.shop = shop.id;
-  const icon = element('span', '', shop.icon);
+  const icon = element('span', 'icon', shop.icon);
   const arrow = element('span', 'arrow', '›');
   icon.setAttribute('aria-hidden', 'true');
   arrow.setAttribute('aria-hidden', 'true');

@@ -15,6 +15,7 @@ export const SHOPS = [
   { id: 'lidl', icon: '🛒', label: 'Lidl', flyer: 'https://www.lidl.pl/c/nasze-gazetki/s10008614' },
   { id: 'kaufland', icon: '🏬', label: 'Kaufland', flyer: 'https://sklep.kaufland.pl/gazeta-reklamowa.html' },
   { id: 'dino', icon: '🦖', label: 'Dino', flyer: 'https://marketdino.pl/gazetki/lista/standard' },
+  { id: 'zabka', icon: '🐸', label: 'Żabka', flyer: 'https://www.zabka.pl/gazetka-promocyjna/' },
   { id: 'kupiec', icon: '🧺', label: 'Kupiec', flyer: 'https://www.pgzkupiec.pl/oferty' },
   { id: 'rossmann', icon: '🧴', label: 'Rossmann', flyer: 'https://www.rossmann.pl/gazetka' },
   { id: 'targ', icon: '🥕', label: 'Targ' },

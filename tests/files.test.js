@@ -36,6 +36,7 @@ test('gazetki prowadzą do oficjalnych stron sklepów', () => {
     lidl: 'www.lidl.pl',
     kaufland: 'sklep.kaufland.pl',
     dino: 'marketdino.pl',
+    zabka: 'www.zabka.pl',
     kupiec: 'www.pgzkupiec.pl',
     rossmann: 'www.rossmann.pl',
   });
