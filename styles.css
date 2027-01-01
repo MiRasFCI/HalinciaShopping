@@ -68,11 +68,12 @@ input::placeholder { color: #595959; opacity: 1; }
 .primary:active, .secondary:active { background: #0b331b; }
 .danger:active { background: #fbe3e3; }
 
-#recent { margin-bottom: 12px; }
-#recent h2 { padding: 0 4px 6px; color: var(--muted); font-size: 16px; }
+#recent, #hints { margin-bottom: 12px; }
+#recent h2, #hints h2 { padding: 0 4px 6px; color: var(--muted); font-size: 16px; }
 /* Jeden przewijany w bok rząd; ujemny margines doprowadza go do krawędzi ekranu. */
 .chips { display: flex; gap: 8px; margin: 0 -12px; padding: 2px 12px 4px; overflow-x: auto; scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
+#hints .chips { flex-wrap: wrap; }
 .chips button {
   flex: none;
   min-height: 44px;

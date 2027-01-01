@@ -1,11 +1,12 @@
 // VERSION to skrót treści plików z ASSETS. Po zmianie plików: npm run stamp (test pilnuje zgodności).
 const PREFIX = 'halincia-shopping-';
-const VERSION = '717387f41c37';
+const VERSION = 'daa9b717fcc9';
 const CACHE = PREFIX + VERSION;
 const ASSETS = [
   './',
   'styles.css',
   'store.js',
+  'products.js',
   'app.js',
   'manifest.json',
   'icons/apple-touch-icon.png',

@@ -1,8 +1,9 @@
 import {
   BACKUP_KEY, SHOPS, STORAGE_KEY,
   addItem, boughtItems, clearBought, countLabel, editItem, emptyState, groupToBuy,
-  parseState, recentItems, removeItem, restoreItem, shareText, toggleItem,
+  parseState, recentItems, removeItem, restoreItem, shareText, suggestNames, toggleItem,
 } from './store.js';
+import { PRODUCTS } from './products.js';
 
 const TOAST_MS = 7000;
 const $ = (id) => document.getElementById(id);
@@ -83,10 +84,25 @@ function itemRow(item) {
   return row;
 }
 
+function chipButton(text, label, dataset) {
+  const chip = element('button', '', text);
+  chip.type = 'button';
+  chip.setAttribute('aria-label', label);
+  Object.assign(chip.dataset, dataset);
+  return chip;
+}
+
+// Podczas wpisywania podpowiedzi zajmują miejsce „Ostatnio kupowanych”.
+function renderHints(text = $('name').value) {
+  const hints = suggestNames(state, text, PRODUCTS);
+  $('hints').hidden = hints.length === 0;
+  $('hints-list').replaceChildren(...hints.map((name) => chipButton(name, `Wpisz: ${name}`, { hint: name })));
+  $('recent').hidden = hints.length > 0 || recentItems(state).length === 0;
+}
+
 function render() {
   const groups = groupToBuy(state);
   const bought = boughtItems(state);
-  const recent = recentItems(state);
   const left = state.items.length - bought.length;
 
   $('to-buy').replaceChildren(...groups.map((group) => {
@@ -108,14 +124,9 @@ function render() {
   $('bought-title').textContent = `Kupione (${bought.length})`;
   $('bought-list').replaceChildren(...bought.map(itemRow));
 
-  $('recent').hidden = recent.length === 0;
-  $('recent-list').replaceChildren(...recent.map(({ name }) => {
-    const chip = element('button', '', `+ ${name}`);
-    chip.type = 'button';
-    chip.dataset.recent = name;
-    chip.setAttribute('aria-label', `Dodaj: ${name}`);
-    return chip;
-  }));
+  $('recent-list').replaceChildren(...recentItems(state)
+    .map(({ name }) => chipButton(`+ ${name}`, `Dodaj: ${name}`, { recent: name })));
+  renderHints();
 
   $('empty').hidden = state.items.length > 0;
   if (left > 0) $('summary').textContent = `Do kupienia: ${left}`;
@@ -273,7 +284,19 @@ $('add-form').addEventListener('submit', (event) => {
     event.target.reset();
     // Zwykle dopisuje się kilka rzeczy do tego samego sklepu.
     $('shop').value = product.shop;
+    renderHints();
   }
+  $('name').focus();
+});
+
+$('name').addEventListener('input', () => renderHints());
+
+$('hints-list').addEventListener('click', (event) => {
+  const name = event.target.closest('button')?.dataset.hint;
+  if (!name) return;
+  $('name').value = name;
+  renderHints('');
+  // Klawiatura zostaje, więc można od razu zatwierdzić albo dopisać ilość.
   $('name').focus();
 });
 

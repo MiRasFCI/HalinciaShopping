@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   addItem, boughtItems, clearBought, countLabel, editItem, emptyState, groupToBuy,
-  parseState, recentItems, removeItem, restoreItem, shareText, toggleItem,
+  parseState, recentItems, removeItem, restoreItem, shareText, suggestNames, toggleItem,
 } from '../store.js';
+import { PRODUCTS } from '../products.js';
 
 const build = (...names) => names.reduce((s, name) => addItem(s, { name }, name).state, emptyState());
 
@@ -136,4 +137,35 @@ test('polska odmiana liczebników', () => {
   const forms = ['produkt', 'produkty', 'produktów'];
   const got = [1, 2, 5, 12, 21, 22, 112].map((n) => countLabel(n, forms));
   assert.deepEqual(got, ['1 produkt', '2 produkty', '5 produktów', '12 produktów', '21 produktów', '22 produkty', '112 produktów']);
+});
+
+const typing = {
+  items: [
+    { id: '1', name: 'Mleko', qty: '', shop: 'lidl', bought: false },
+    { id: '2', name: 'Masło', qty: '', shop: 'lidl', bought: true },
+  ],
+  history: [{ name: 'Masło', shop: 'lidl' }, { name: 'Mazurek', shop: 'lidl' }],
+};
+
+test('podpowiedzi: najpierw wcześniejsze zakupy, bez powtórek i rzeczy czekających na kupienie', () => {
+  assert.deepEqual(suggestNames(typing, 'm', ['Mąka', 'masło', 'Mleko', 'Ser']), ['Masło', 'Mazurek', 'Mąka']);
+});
+
+test('podpowiedzi działają bez polskich znaków i od początku dowolnego słowa', () => {
+  const products = ['Filet z łososia', 'Łosoś', 'Żółty ser', 'Kolosy'];
+  assert.deepEqual(suggestNames(emptyState(), ' LOSOS', products), ['Łosoś', 'Filet z łososia']);
+  assert.deepEqual(suggestNames(emptyState(), 'żół', products), ['Żółty ser']);
+  assert.deepEqual(suggestNames(emptyState(), 'zolty s', products), ['Żółty ser']);
+});
+
+test('podpowiedzi: pusty tekst, pełna nazwa, znaki specjalne i limit', () => {
+  assert.deepEqual(suggestNames(typing, '  ', ['Mąka']), []);
+  assert.deepEqual(suggestNames(emptyState(), 'mąka', ['Mąka']), []);
+  assert.deepEqual(suggestNames(emptyState(), '.*(', ['Mąka']), []);
+  assert.equal(suggestNames(emptyState(), 'p', PRODUCTS).length, 6);
+});
+
+test('wbudowane produkty są poprawne i bez powtórek', () => {
+  assert.equal(new Set(PRODUCTS.map((p) => p.toLocaleLowerCase('pl'))).size, PRODUCTS.length);
+  for (const name of PRODUCTS) assert.equal(addItem(emptyState(), { name }, 'x').result, 'added');
 });

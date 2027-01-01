@@ -6,6 +6,7 @@ export const MAX_NAME = 60;
 export const MAX_QTY = 20;
 const MAX_HISTORY = 30;
 const MAX_RECENT = 10;
+const MAX_HINTS = 6;
 
 // Listę sklepów zmienia się tutaj. Id jest zapisane w telefonie, więc istniejących nie zmieniamy.
 // flyer: oficjalna strona sklepu ze wszystkimi aktualnymi gazetkami (stały adres, nie pojedyncza gazetka).
@@ -121,6 +122,27 @@ export function recentItems(state) {
   return state.history
     .filter((h) => !state.items.some((i) => !i.bought && sameName(i.name, h.name)))
     .slice(0, MAX_RECENT);
+}
+
+// „maslo” ma znaleźć „Masło”. Litera ł nie rozkłada się w NFD, więc zamieniamy ją osobno.
+const fold = (text) => clean(text).toLocaleLowerCase('pl').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ł', 'l');
+
+/**
+ * Podpowiedzi do wpisywanej nazwy: dopasowanie od początku dowolnego słowa, bez rzeczy już czekających na kupienie.
+ * Najpierw nazwy zaczynające się od tekstu, a wśród nich najpierw kupowane wcześniej.
+ * @returns {string[]}
+ */
+export function suggestNames(state, text, products) {
+  const query = fold(text);
+  if (!query) return [];
+  const taken = state.items.filter((i) => !i.bought).map((i) => i.name);
+  const found = [];
+  for (const name of [...state.history.map((h) => h.name), ...products]) {
+    if (!` ${fold(name)}`.includes(` ${query}`) || sameName(name, text)) continue;
+    if (![...taken, ...found].some((other) => sameName(other, name))) found.push(name);
+  }
+  const starts = (name) => fold(name).startsWith(query);
+  return [...found.filter(starts), ...found.filter((name) => !starts(name))].slice(0, MAX_HINTS);
 }
 
 /** Polska odmiana: 1 produkt, 2 produkty, 5 produktów. */
