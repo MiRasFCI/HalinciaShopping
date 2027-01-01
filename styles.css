@@ -44,7 +44,7 @@ h2 { margin: 0; font-size: 17px; }
 main {
   max-width: 640px;
   margin: 0 auto;
-  padding: 12px calc(12px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  padding: 12px calc(12px + env(safe-area-inset-right)) calc(84px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
 }
 
 .card, .list, .group { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); }
@@ -96,13 +96,13 @@ input::placeholder { color: #595959; opacity: 1; }
 .group { margin-bottom: 12px; overflow: hidden; }
 .group h2 { display: flex; align-items: center; gap: 8px; padding: 7px 14px; background: var(--tint); color: var(--tone); }
 .group .list { border-radius: 0; box-shadow: none; }
-.group[data-shop="biedronka"] { --tone: #861616; --tint: #fbe2e0; }
-.group[data-shop="lidl"] { --tone: #0b3f7a; --tint: #dfecfa; }
-.group[data-shop="kaufland"] { --tone: #6b3900; --tint: #fbecd3; }
-.group[data-shop="dino"] { --tone: #14532d; --tint: #dcf1e1; }
-.group[data-shop="rossmann"] { --tone: #4c2272; --tint: #eee4f8; }
-.group[data-shop="targ"] { --tone: #4a4a00; --tint: #f2f2c9; }
-.group[data-shop="dowolny"] { --tone: #34343b; --tint: #e8e9ec; }
+[data-shop="biedronka"] { --tone: #861616; --tint: #fbe2e0; }
+[data-shop="lidl"] { --tone: #0b3f7a; --tint: #dfecfa; }
+[data-shop="kaufland"] { --tone: #6b3900; --tint: #fbecd3; }
+[data-shop="dino"] { --tone: #14532d; --tint: #dcf1e1; }
+[data-shop="rossmann"] { --tone: #4c2272; --tint: #eee4f8; }
+[data-shop="targ"] { --tone: #4a4a00; --tint: #f2f2c9; }
+[data-shop="dowolny"] { --tone: #34343b; --tint: #e8e9ec; }
 
 .list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
 li { display: flex; border-top: 1px solid var(--line); }
@@ -158,6 +158,53 @@ li:first-child { border-top: 0; }
 .bought .box { background: var(--green); }
 .bought .name { text-decoration: line-through; font-weight: 400; color: var(--muted); }
 .bought .qty { background: none; font-weight: 400; color: var(--muted); }
+
+.hint { margin: 0 4px 12px; color: var(--muted); }
+.flyers { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.flyers a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 16px;
+  background: var(--tint);
+  color: var(--tone);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.flyers a:active { filter: brightness(.94); }
+.flyers li { border: 0; }
+.arrow { font-size: 28px; line-height: 1; }
+
+.tabs {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px calc(12px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  background: #fff;
+  border-top: 1px solid var(--line);
+}
+.tabs button {
+  flex: 1;
+  max-width: 310px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.tabs [aria-current] { background: #dcf1e1; color: var(--green); }
 
 /* U góry, bo dół ekranu zasłania klawiatura iPhone'a. */
 .toast {

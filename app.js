@@ -232,6 +232,40 @@ const shopOptions = () => SHOPS.map((s) => new Option(`${s.icon} ${s.label}`, s.
 $('shop').append(new Option('W jakim sklepie?', ''), ...shopOptions());
 $('edit-shop').append(...shopOptions());
 
+$('flyers').append(...SHOPS.filter((s) => s.flyer).map((shop) => {
+  const row = element('li');
+  const link = element('a');
+  link.href = shop.flyer;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.dataset.shop = shop.id;
+  const icon = element('span', '', shop.icon);
+  const arrow = element('span', 'arrow', '›');
+  icon.setAttribute('aria-hidden', 'true');
+  arrow.setAttribute('aria-hidden', 'true');
+  link.append(icon, element('span', 'text', `Gazetka ${shop.label}`), arrow);
+  row.append(link);
+  return row;
+}));
+
+const VIEW_TITLES = { list: 'Lista zakupów', promo: 'Promocje' };
+
+function showView(view) {
+  for (const id of Object.keys(VIEW_TITLES)) $(`view-${id}`).hidden = id !== view;
+  for (const tab of document.querySelectorAll('[data-view]')) {
+    if (tab.dataset.view === view) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
+  $('title').textContent = VIEW_TITLES[view];
+  $('summary').hidden = view !== 'list';
+  window.scrollTo(0, 0);
+}
+
+document.querySelector('.tabs').addEventListener('click', (event) => {
+  const view = event.target.closest('button')?.dataset.view;
+  if (view) showView(view);
+});
+
 $('add-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const product = { name: $('name').value, qty: $('qty').value, shop: $('shop').value };

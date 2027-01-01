@@ -21,11 +21,11 @@
 </head>
 <body>
   <header class="top">
-    <h1>Lista zakupów</h1>
+    <h1 id="title">Lista zakupów</h1>
     <p id="summary" class="summary"></p>
   </header>
 
-  <main>
+  <main id="view-list">
     <p id="storage-warning" class="warning" role="alert" hidden></p>
 
     <form id="add-form" class="card" autocomplete="off">
@@ -55,6 +55,16 @@
       <ul id="bought-list" class="list"></ul>
     </section>
   </main>
+
+  <main id="view-promo" hidden>
+    <p class="hint">Wybierz sklep, a otworzy się strona z jego gazetkami. Potrzebny jest internet.</p>
+    <ul id="flyers" class="flyers"></ul>
+  </main>
+
+  <nav class="tabs" aria-label="Zakładki">
+    <button type="button" data-view="list" aria-current="page"><span aria-hidden="true">📝</span>Lista</button>
+    <button type="button" data-view="promo"><span aria-hidden="true">🏷️</span>Promocje</button>
+  </nav>
 
   <div id="toast" class="toast" hidden>
     <span id="toast-text"></span>

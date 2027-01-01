@@ -8,13 +8,14 @@ const MAX_HISTORY = 30;
 const MAX_RECENT = 10;
 
 // Listę sklepów zmienia się tutaj. Id jest zapisane w telefonie, więc istniejących nie zmieniamy.
+// flyer: oficjalna strona sklepu ze wszystkimi aktualnymi gazetkami (stały adres, nie pojedyncza gazetka).
 export const ANY_SHOP = 'dowolny';
 export const SHOPS = [
-  { id: 'biedronka', icon: '🐞', label: 'Biedronka' },
-  { id: 'lidl', icon: '🛒', label: 'Lidl' },
-  { id: 'kaufland', icon: '🏬', label: 'Kaufland' },
-  { id: 'dino', icon: '🦖', label: 'Dino' },
-  { id: 'rossmann', icon: '🧴', label: 'Rossmann' },
+  { id: 'biedronka', icon: '🐞', label: 'Biedronka', flyer: 'https://www.biedronka.pl/pl/gazetki' },
+  { id: 'lidl', icon: '🛒', label: 'Lidl', flyer: 'https://www.lidl.pl/c/nasze-gazetki/s10008614' },
+  { id: 'kaufland', icon: '🏬', label: 'Kaufland', flyer: 'https://sklep.kaufland.pl/gazeta-reklamowa.html' },
+  { id: 'dino', icon: '🦖', label: 'Dino', flyer: 'https://marketdino.pl/gazetki/lista/standard' },
+  { id: 'rossmann', icon: '🧴', label: 'Rossmann', flyer: 'https://www.rossmann.pl/gazetka' },
   { id: 'targ', icon: '🥕', label: 'Targ' },
   { id: ANY_SHOP, icon: '🛍️', label: 'Dowolny sklep' },
 ];

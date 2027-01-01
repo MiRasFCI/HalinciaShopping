@@ -13,6 +13,7 @@ Instalacja na telefonie: [INSTRUKCJA.md](INSTRUKCJA.md)
 - Sekcja „Ostatnio kupowane” dodaje produkt jednym stuknięciem.
 - Stuknięcie w ilość (albo ✎) pozwala poprawić nazwę, ilość i sklep.
 - „Wyślij listę” otwiera systemowe okno wysyłania (WhatsApp, SMS); bez niego kopiuje tekst listy.
+- Zakładka „Promocje” otwiera oficjalne strony z gazetkami sklepów (pole `flyer` w `SHOPS`). Aplikacja nie pobiera ani nie kopiuje treści gazetek.
 - Usunięcie produktu można cofnąć przez 7 sekund.
 
 Lista jest zapisana tylko w pamięci telefonu (`localStorage`). Nie synchronizuje się między urządzeniami, a usunięcie ikony aplikacji kasuje listę. Safari i ikona na ekranie mają osobne listy.

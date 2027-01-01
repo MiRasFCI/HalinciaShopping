@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { SHOPS } from '../store.js';
 import { computeVersion, listAssets, readVersion } from '../tools/version.mjs';
 
 const url = (path) => new URL(`../${path}`, import.meta.url);
@@ -25,4 +26,16 @@ test('ikony mają zadeklarowany rozmiar', () => {
   const size = (path) => readFileSync(url(path)).readUInt32BE(16);
   for (const icon of JSON.parse(read('manifest.json')).icons) assert.equal(`${size(icon.src)}x${size(icon.src)}`, icon.sizes);
   assert.equal(size('icons/apple-touch-icon.png'), 180);
+});
+
+test('gazetki prowadzą do oficjalnych stron sklepów', () => {
+  const hosts = Object.fromEntries(SHOPS.filter((s) => s.flyer).map((s) => [s.id, new URL(s.flyer)]));
+  for (const { protocol } of Object.values(hosts)) assert.equal(protocol, 'https:');
+  assert.deepEqual(Object.fromEntries(Object.entries(hosts).map(([id, { hostname }]) => [id, hostname])), {
+    biedronka: 'www.biedronka.pl',
+    lidl: 'www.lidl.pl',
+    kaufland: 'sklep.kaufland.pl',
+    dino: 'marketdino.pl',
+    rossmann: 'www.rossmann.pl',
+  });
 });
